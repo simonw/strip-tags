@@ -90,6 +90,20 @@
   args: ["p", "--first"]
   expected: |
     First paragraph
+- input: '<p class="early">First</p><p class="late">Second</p>'
+  args: ["--first", ".late, .other", ".early"]
+  expected: First
+- input: '<p class="early">First</p><p class="late">Second</p>'
+  args: [".late", ".early"]
+  expected: |
+    Second
+    First
+- input: '<p class="early">First</p>'
+  args: ["--first", ".missing", ".also-missing"]
+  expected: ""
+- input: '<p class="late">Second</p>'
+  args: ["--first", '.missing\', ".late"]
+  expected: Second
 - input: |
     Outside of section
     <section>

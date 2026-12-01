@@ -174,21 +174,24 @@ def strip_tags(
             img.replace_with(img["alt"])
 
     # Extract text from selected elements
-    break_out = False
-    for selector in selectors:
-        for element in soup.select(selector):
-            # Output just the text content of this element
-            output_bits.append(process_node(element, minify, keep_tags, all_attrs))
-            if element.name in NEWLINE_ELEMENTS:
-                output_bits.append("\n")
-            # If the element has a tail, output that too
-            if element.tail:
-                output_bits.append(element.tail)
-            if first:
-                break_out = True
-                break
-        if break_out:
-            break
+    if first:
+        # Parse each selector independently so CSS escapes cannot cross arguments.
+        matches = {
+            id(tag): tag for tag in map(soup.select_one, selectors) if tag is not None
+        }
+        elements = matches.values()
+        if len(matches) > 1:
+            elements = (next(tag for tag in soup.descendants if id(tag) in matches),)
+    else:
+        elements = (
+            element for selector in selectors for element in soup.select(selector)
+        )
+    for element in elements:
+        output_bits.append(process_node(element, minify, keep_tags, all_attrs))
+        if element.name in NEWLINE_ELEMENTS:
+            output_bits.append("\n")
+        if element.tail:
+            output_bits.append(element.tail)
 
     output = "".join(output_bits).strip()
     if remove_blank_lines:
