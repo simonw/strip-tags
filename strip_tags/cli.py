@@ -1,6 +1,7 @@
+import re
+
 import click
 from bs4.dammit import EncodingDetector
-
 from strip_tags import strip_tags
 
 
@@ -32,7 +33,8 @@ def cli(selectors, removes, input, minify, keep_tags, all_attrs, first):
         cat input.html | strip-tags .entry .footer > output.txt
     """
     content = input.read()
-    if not EncodingDetector.find_declared_encoding(content, is_html=True):
+    content_for_encoding = re.sub(rb"<!--.*?(?:-->|$)", b"", content, flags=re.DOTALL)
+    if not EncodingDetector.find_declared_encoding(content_for_encoding, is_html=True):
         try:
             content = content.decode("utf-8-sig")
         except UnicodeDecodeError:

@@ -112,3 +112,20 @@ def test_cli_encoding(encoding, charset, text, use_i_option):
             result = runner.invoke(cli, [], input=data)
     assert result.exit_code == 0
     assert result.output == text + "\n"
+
+
+@pytest.mark.parametrize("use_i_option", (False, True))
+def test_cli_encoding_ignores_commented_charset(use_i_option):
+    runner = CliRunner()
+    data = '<!-- <meta charset="windows-1252"> --><h1>日本語のテキスト</h1>'.encode(
+        "utf-8"
+    )
+    with runner.isolated_filesystem():
+        if use_i_option:
+            with open("input.html", "wb") as fp:
+                fp.write(data)
+            result = runner.invoke(cli, ["-i", "input.html"])
+        else:
+            result = runner.invoke(cli, [], input=data)
+    assert result.exit_code == 0
+    assert result.output == "日本語のテキスト\n"
