@@ -253,3 +253,18 @@
   expected: |
     text
     bold
+# An explicit HTML line break survives as a newline when stripping tags.
+- input: "<p>Hello<br>world</p>"
+  args: []
+  expected: |
+    Hello
+    world
+- input: "<p>Hello<br>world</p>"
+  args: ["-m"]
+  expected: |
+    Hello
+    world
+# Keeping the tag still emits the element, not a duplicate text line break.
+- input: '<p>Hello<br id="line-break">world</p>'
+  args: ["-t", "br"]
+  expected: 'Hello<br id="line-break">world'
