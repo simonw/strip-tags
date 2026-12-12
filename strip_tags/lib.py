@@ -208,6 +208,8 @@ def process_node(node, minify, keep_tags, all_attrs=False):
             return minified
         else:
             return node
+    elif node.name == "br" and "br" not in keep_tags:
+        return "\n"
     elif node.name == "pre":
         s = str(node.text)
         if "pre" in keep_tags:
