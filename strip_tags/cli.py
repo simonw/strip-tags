@@ -1,4 +1,5 @@
 import click
+from soupsieve import SelectorSyntaxError
 
 from strip_tags import strip_tags
 
@@ -30,14 +31,17 @@ def cli(selectors, removes, input, minify, keep_tags, all_attrs, first):
 
         cat input.html | strip-tags .entry .footer > output.txt
     """
-    final = strip_tags(
-        input,
-        selectors,
-        removes=removes,
-        minify=minify,
-        remove_blank_lines=minify,
-        first=first,
-        keep_tags=keep_tags,
-        all_attrs=all_attrs,
-    )
+    try:
+        final = strip_tags(
+            input,
+            selectors,
+            removes=removes,
+            minify=minify,
+            remove_blank_lines=minify,
+            first=first,
+            keep_tags=keep_tags,
+            all_attrs=all_attrs,
+        )
+    except SelectorSyntaxError as exc:
+        raise click.UsageError(f"Invalid CSS selector: {exc}") from exc
     click.echo(final)

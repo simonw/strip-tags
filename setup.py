@@ -31,7 +31,7 @@ setup(
         [console_scripts]
         strip-tags=strip_tags.cli:cli
     """,
-    install_requires=["click", "beautifulsoup4", "html5lib"],
+    install_requires=["click", "beautifulsoup4", "html5lib", "soupsieve"],
     extras_require={"test": ["pytest", "PyYAML", "cogapp"]},
     python_requires=">=3.7",
 )
