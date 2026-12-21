@@ -92,3 +92,11 @@ def test_not_ut8_encoding():
         result = runner.invoke(cli, ["-i", "input.html"])
     assert result.exit_code == 0
     assert result.output == "hello\n"
+
+
+@pytest.mark.parametrize("args", [["div["], ["--remove", "div["]])
+def test_invalid_selector(args):
+    result = CliRunner().invoke(cli, args, input="<div>example</div>")
+    assert result.exit_code == 2
+    assert "Invalid CSS selector" in result.output
+    assert "div[" in result.output
