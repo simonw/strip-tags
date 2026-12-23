@@ -92,3 +92,15 @@ def test_not_ut8_encoding():
         result = runner.invoke(cli, ["-i", "input.html"])
     assert result.exit_code == 0
     assert result.output == "hello\n"
+
+
+def test_keep_comments_cli():
+    runner = CliRunner()
+    html = "<pr_body><!-- start -->\ntext\n<!-- end --></pr_body>"
+    result = runner.invoke(cli, ["pr_body", "--keep-comments"], input=html)
+    assert result.exit_code == 0
+    assert result.output == "<!-- start -->\ntext\n<!-- end -->\n"
+
+
+def test_keep_comments_default_strips_them():
+    assert strip_tags("<div><!-- hidden -->text</div>", ["div"]) == "text"

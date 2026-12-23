@@ -49,6 +49,14 @@ You can also run this command using `python -m` like this:
 ```bash
 python -m strip_tags --help
 ```
+### Keeping HTML comments
+
+HTML comments are removed by default. Pass `--keep-comments` to keep them in the output:
+
+```bash
+cat input.html | strip-tags --keep-comments > output.txt
+```
+
 ### Keeping the markup for specified tags
 
 When passing content to a language model, it can sometimes be useful to leave in a subset of HTML tags - `<h1>This is the heading</h1>` for example - to provide extra hints to the model.
@@ -124,7 +132,8 @@ def strip_tags(
     remove_blank_lines: bool=False,
     first: bool=False,
     keep_tags: Optional[Iterable[str]]=None,
-    all_attrs: bool=False
+    all_attrs: bool=False,
+    keep_comments: bool=False
 ) -> str:
 ```
 <!-- [[[end]]] -->
@@ -186,6 +195,7 @@ Options:
   -t, --keep-tag TEXT   Keep these <tags>
   --all-attrs           Include all attributes on kept tags
   --first               First element matching the selectors
+  --keep-comments       Keep HTML comments in the output
   --help                Show this message and exit.
 
 ```
