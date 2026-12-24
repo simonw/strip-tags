@@ -92,3 +92,8 @@ def test_not_ut8_encoding():
         result = runner.invoke(cli, ["-i", "input.html"])
     assert result.exit_code == 0
     assert result.output == "hello\n"
+
+
+def test_nested_selectors_do_not_duplicate_text():
+    result = strip_tags("<b><i>Beautiful</i> World</b>", selectors=["b", "i"])
+    assert result == "Beautiful World"
