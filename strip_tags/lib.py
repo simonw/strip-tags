@@ -175,8 +175,12 @@ def strip_tags(
 
     # Extract text from selected elements
     break_out = False
+    selected = set()
     for selector in selectors:
         for element in soup.select(selector):
+            if any(parent in selected for parent in element.parents):
+                continue
+            selected.add(element)
             # Output just the text content of this element
             output_bits.append(process_node(element, minify, keep_tags, all_attrs))
             if element.name in NEWLINE_ELEMENTS:
