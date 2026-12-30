@@ -92,3 +92,20 @@ def test_not_ut8_encoding():
         result = runner.invoke(cli, ["-i", "input.html"])
     assert result.exit_code == 0
     assert result.output == "hello\n"
+
+
+def test_kept_attribute_values_are_escaped():
+    output = strip_tags(
+        '<a href="x&quot; onclick=&quot;evil">hi</a>',
+        keep_tags=["a"],
+        all_attrs=True,
+    )
+    assert output == '<a href="x&quot; onclick=&quot;evil">hi</a>'
+
+
+def test_kept_attribute_ampersand_is_escaped():
+    output = strip_tags(
+        '<p><a href="https://example.com/?a=1&b=2">hi</a></p>',
+        keep_tags=["a"],
+    )
+    assert output == '<a href="https://example.com/?a=1&amp;b=2">hi</a>'

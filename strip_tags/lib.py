@@ -1,3 +1,4 @@
+import html
 import re
 from typing import Iterable, Optional
 
@@ -244,7 +245,7 @@ def tag_with_attributes(node, content, all_attrs=False):
     bits = [f"<{node.name}"]
     for key, value in dict(node.attrs).items():
         if all_attrs or (key in to_keep):
-            bits.append(f'{key}="{value}"')
+            bits.append(f'{key}="{html.escape(str(value), quote=True)}"')
     output = " ".join(bits) + ">" + content
     if node.name not in SELF_CLOSING_TAGS:
         output += f"</{node.name}>"
