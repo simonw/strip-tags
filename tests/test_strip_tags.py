@@ -97,3 +97,8 @@ def test_not_ut8_encoding():
 def test_nested_selectors_do_not_duplicate_text():
     result = strip_tags("<b><i>Beautiful</i> World</b>", selectors=["b", "i"])
     assert result == "Beautiful World"
+
+
+def test_nested_selectors_keep_text_of_identical_unselected_parent():
+    html = "<section><div><p>same</p></div><div><p>same</p></div></section>"
+    assert strip_tags(html, ["div:first-of-type", "p"]).split() == ["same", "same"]

@@ -178,9 +178,10 @@ def strip_tags(
     selected = set()
     for selector in selectors:
         for element in soup.select(selector):
-            if any(parent in selected for parent in element.parents):
+            # Compare by identity: BeautifulSoup elements with the same markup are equal
+            if any(id(parent) in selected for parent in element.parents):
                 continue
-            selected.add(element)
+            selected.add(id(element))
             # Output just the text content of this element
             output_bits.append(process_node(element, minify, keep_tags, all_attrs))
             if element.name in NEWLINE_ELEMENTS:
