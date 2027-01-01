@@ -130,7 +130,8 @@ def strip_tags(
 ) -> str:
     soup = BeautifulSoup(input, "html5lib", multi_valued_attributes=False)
 
-    if not selectors:
+    whole_document = not selectors
+    if whole_document:
         selectors = ["html"]
     output_bits = []
 
@@ -192,6 +193,17 @@ def strip_tags(
                 break
         if break_out:
             break
+
+    if keep_comments and whole_document:
+        # Comments before or after the page's own markup sit outside <html>
+        before, after = [], []
+        bits = before
+        for node in soup.contents:
+            if node is soup.html:
+                bits = after
+            elif isinstance(node, Comment):
+                bits.append(f"<!--{node}-->")
+        output_bits = before + output_bits + after
 
     output = "".join(output_bits).strip()
     if remove_blank_lines:

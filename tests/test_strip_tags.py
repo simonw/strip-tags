@@ -104,3 +104,21 @@ def test_keep_comments_cli():
 
 def test_keep_comments_default_strips_them():
     assert strip_tags("<div><!-- hidden -->text</div>", ["div"]) == "text"
+
+
+@pytest.mark.parametrize(
+    "html,expected",
+    (
+        (
+            "<!-- start -->\n<p>text</p>\n<!-- end -->",
+            "<!-- start -->text\n<!-- end -->",
+        ),
+        (
+            "<!DOCTYPE html><!-- a --><html><body>text</body></html><!-- b -->",
+            "<!-- a -->text\n<!-- b -->",
+        ),
+        ("<!-- only -->", "<!-- only -->"),
+    ),
+)
+def test_keep_comments_around_the_page(html, expected):
+    assert strip_tags(html, keep_comments=True) == expected
