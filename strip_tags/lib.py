@@ -175,8 +175,19 @@ def strip_tags(
 
     # Extract text from selected elements
     break_out = False
-    for selector in selectors:
-        for element in soup.select(selector):
+    matches = [soup.select(selector) for selector in selectors]
+    # Compare by identity: BeautifulSoup elements with the same markup are equal
+    selected = {id(element) for elements in matches for element in elements}
+    done = set()
+    for elements in matches:
+        for element in elements:
+            if not first:
+                # Output each piece of text once, as part of its outermost match
+                if id(element) in done or any(
+                    id(parent) in selected for parent in element.parents
+                ):
+                    continue
+                done.add(id(element))
             # Output just the text content of this element
             output_bits.append(process_node(element, minify, keep_tags, all_attrs))
             if element.name in NEWLINE_ELEMENTS:

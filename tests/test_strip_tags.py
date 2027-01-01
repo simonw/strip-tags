@@ -92,3 +92,31 @@ def test_not_ut8_encoding():
         result = runner.invoke(cli, ["-i", "input.html"])
     assert result.exit_code == 0
     assert result.output == "hello\n"
+
+
+def test_nested_selectors_do_not_duplicate_text():
+    result = strip_tags("<b><i>Beautiful</i> World</b>", selectors=["b", "i"])
+    assert result == "Beautiful World"
+
+
+def test_nested_selectors_keep_text_of_identical_unselected_parent():
+    html = "<section><div><p>same</p></div><div><p>same</p></div></section>"
+    assert strip_tags(html, ["div:first-of-type", "p"]).split() == ["same", "same"]
+
+
+@pytest.mark.parametrize(
+    "selectors,expected",
+    (
+        (["div", "p"], "one two\nthree"),
+        (["p", "div"], "three\none two"),
+        (["p", "p.x"], "two\nthree"),
+    ),
+)
+def test_overlapping_selectors_in_any_order(selectors, expected):
+    html = '<div>one <p class="x">two</p></div><p>three</p>'
+    assert strip_tags(html, selectors) == expected
+
+
+def test_first_returns_first_match_of_overlapping_selectors():
+    html = "<div>one <p>two</p></div><p>three</p>"
+    assert strip_tags(html, ["p", "div"], first=True) == "two"
