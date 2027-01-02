@@ -92,3 +92,48 @@ def test_not_ut8_encoding():
         result = runner.invoke(cli, ["-i", "input.html"])
     assert result.exit_code == 0
     assert result.output == "hello\n"
+
+
+def test_keep_comments_cli():
+    runner = CliRunner()
+    html = "<pr_body><!-- start -->\ntext\n<!-- end --></pr_body>"
+    result = runner.invoke(cli, ["pr_body", "--keep-comments"], input=html)
+    assert result.exit_code == 0
+    assert result.output == "<!-- start -->\ntext\n<!-- end -->\n"
+
+
+def test_keep_comments_default_strips_them():
+    assert strip_tags("<div><!-- hidden -->text</div>", ["div"]) == "text"
+
+
+@pytest.mark.parametrize(
+    "html,expected",
+    (
+        (
+            "<!-- start -->\n<p>text</p>\n<!-- end -->",
+            "<!-- start -->text\n<!-- end -->",
+        ),
+        (
+            "<!DOCTYPE html><!-- a --><html><body>text</body></html><!-- b -->",
+            "<!-- a -->text\n<!-- b -->",
+        ),
+        ("<!-- only -->", "<!-- only -->"),
+    ),
+)
+def test_keep_comments_around_the_page(html, expected):
+    assert strip_tags(html, keep_comments=True) == expected
+
+
+@pytest.mark.parametrize(
+    "keep_tags,expected",
+    (
+        ([], "a\n  <!-- c -->\n    b  c"),
+        (["pre", "b"], "<pre>a\n  <!-- c -->\n    b  c</pre>"),
+    ),
+)
+def test_keep_comments_in_pre(keep_tags, expected):
+    html = "<pre>a\n  <!-- c -->\n    <b>b</b>  c</pre>"
+    assert (
+        strip_tags(html, ["pre"], keep_comments=True, keep_tags=keep_tags, minify=True)
+        == expected
+    )

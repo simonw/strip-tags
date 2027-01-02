@@ -126,10 +126,12 @@ def strip_tags(
     first: bool = False,
     keep_tags: Optional[Iterable[str]] = None,
     all_attrs: bool = False,
+    keep_comments: bool = False,
 ) -> str:
     soup = BeautifulSoup(input, "html5lib", multi_valued_attributes=False)
 
-    if not selectors:
+    whole_document = not selectors
+    if whole_document:
         selectors = ["html"]
     output_bits = []
 
@@ -178,7 +180,9 @@ def strip_tags(
     for selector in selectors:
         for element in soup.select(selector):
             # Output just the text content of this element
-            output_bits.append(process_node(element, minify, keep_tags, all_attrs))
+            output_bits.append(
+                process_node(element, minify, keep_tags, all_attrs, keep_comments)
+            )
             if element.name in NEWLINE_ELEMENTS:
                 output_bits.append("\n")
             # If the element has a tail, output that too
@@ -190,15 +194,28 @@ def strip_tags(
         if break_out:
             break
 
+    if keep_comments and whole_document:
+        # Comments before or after the page's own markup sit outside <html>
+        before, after = [], []
+        bits = before
+        for node in soup.contents:
+            if node is soup.html:
+                bits = after
+            elif isinstance(node, Comment):
+                bits.append(f"<!--{node}-->")
+        output_bits = before + output_bits + after
+
     output = "".join(output_bits).strip()
     if remove_blank_lines:
         output = "\n".join(line for line in output.splitlines() if line.strip())
     return output
 
 
-def process_node(node, minify, keep_tags, all_attrs=False):
+def process_node(node, minify, keep_tags, all_attrs=False, keep_comments=False):
     # Recursively process a tag or NavigableString
     if isinstance(node, Comment):
+        if keep_comments:
+            return f"<!--{node}-->"
         return ""
     if isinstance(node, NavigableString):
         if minify:
@@ -209,14 +226,19 @@ def process_node(node, minify, keep_tags, all_attrs=False):
         else:
             return node
     elif node.name == "pre":
-        s = str(node.text)
+        if keep_comments:
+            # Same text, with the comments in place
+            s = "".join(process_node(child, False, (), False, True) for child in node)
+        else:
+            s = str(node.text)
         if "pre" in keep_tags:
             return tag_with_attributes(node, s, all_attrs)
         else:
             return s
     else:
         bits = [
-            process_node(child, minify, keep_tags, all_attrs) for child in node.contents
+            process_node(child, minify, keep_tags, all_attrs, keep_comments)
+            for child in node.contents
         ]
         s = "".join(bits)
         if node.name in keep_tags:

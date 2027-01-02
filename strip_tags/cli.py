@@ -18,7 +18,8 @@ from strip_tags import strip_tags
 @click.option("keep_tags", "-t", "--keep-tag", multiple=True, help="Keep these <tags>")
 @click.option("--all-attrs", is_flag=True, help="Include all attributes on kept tags")
 @click.option("--first", is_flag=True, help="First element matching the selectors")
-def cli(selectors, removes, input, minify, keep_tags, all_attrs, first):
+@click.option("--keep-comments", is_flag=True, help="Keep HTML comments in the output")
+def cli(selectors, removes, input, minify, keep_tags, all_attrs, first, keep_comments):
     """
     Strip tags from HTML, optionally from areas identified by CSS selectors
 
@@ -39,5 +40,6 @@ def cli(selectors, removes, input, minify, keep_tags, all_attrs, first):
         first=first,
         keep_tags=keep_tags,
         all_attrs=all_attrs,
+        keep_comments=keep_comments,
     )
     click.echo(final)
