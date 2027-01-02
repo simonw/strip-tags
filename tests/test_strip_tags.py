@@ -122,3 +122,18 @@ def test_keep_comments_default_strips_them():
 )
 def test_keep_comments_around_the_page(html, expected):
     assert strip_tags(html, keep_comments=True) == expected
+
+
+@pytest.mark.parametrize(
+    "keep_tags,expected",
+    (
+        ([], "a\n  <!-- c -->\n    b  c"),
+        (["pre", "b"], "<pre>a\n  <!-- c -->\n    b  c</pre>"),
+    ),
+)
+def test_keep_comments_in_pre(keep_tags, expected):
+    html = "<pre>a\n  <!-- c -->\n    <b>b</b>  c</pre>"
+    assert (
+        strip_tags(html, ["pre"], keep_comments=True, keep_tags=keep_tags, minify=True)
+        == expected
+    )

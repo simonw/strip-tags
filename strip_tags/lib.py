@@ -226,7 +226,11 @@ def process_node(node, minify, keep_tags, all_attrs=False, keep_comments=False):
         else:
             return node
     elif node.name == "pre":
-        s = str(node.text)
+        if keep_comments:
+            # Same text, with the comments in place
+            s = "".join(process_node(child, False, (), False, True) for child in node)
+        else:
+            s = str(node.text)
         if "pre" in keep_tags:
             return tag_with_attributes(node, s, all_attrs)
         else:
